@@ -1,8 +1,11 @@
 package com.collegemanagement.student;
 
 import com.collegemanagement.common.ErrorCode;
+import com.collegemanagement.student.dto.StudentLoginRequest;
+import com.collegemanagement.student.dto.StudentLoginResponse;
 import com.collegemanagement.student.dto.StudentRegistrationRequest;
 import com.collegemanagement.student.dto.StudentRegistrationResponse;
+import com.collegemanagement.student.exception.InvalidCredentialsException;
 import com.collegemanagement.student.exception.RegistrationValidationException;
 import com.collegemanagement.student.exception.UsernameTakenException;
 import org.hibernate.exception.ConstraintViolationException;
@@ -55,6 +58,29 @@ public class StudentService {
         }
 
         return new StudentRegistrationResponse(student.getId(), student.getUsername());
+    }
+
+    public StudentLoginResponse login(StudentLoginRequest request) {
+        if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
+            throw new RegistrationValidationException(
+                    ErrorCode.MISSING_FIELD, "username is required");
+        }
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new RegistrationValidationException(
+                    ErrorCode.MISSING_FIELD, "password is required");
+        }
+
+        String trimmedUsername = request.getUsername().trim();
+        String submittedPassword = request.getPassword();
+
+        Student student = studentRepository.findByUsername(trimmedUsername)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (!passwordEncoder.matches(submittedPassword, student.getPasswordHash())) {
+            throw new InvalidCredentialsException();
+        }
+
+        return new StudentLoginResponse(student.getUsername(), "Login successful");
     }
 
     private boolean violatesUsernameUniqueConstraint(DataIntegrityViolationException e) {

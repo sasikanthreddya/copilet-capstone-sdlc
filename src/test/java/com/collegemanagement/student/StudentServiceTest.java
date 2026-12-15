@@ -1,22 +1,31 @@
 package com.collegemanagement.student;
 
 import com.collegemanagement.common.ErrorCode;
+import com.collegemanagement.student.dto.StudentLoginRequest;
+import com.collegemanagement.student.dto.StudentLoginResponse;
 import com.collegemanagement.student.dto.StudentRegistrationResponse;
+import com.collegemanagement.student.exception.InvalidCredentialsException;
 import com.collegemanagement.student.exception.RegistrationValidationException;
 import com.collegemanagement.student.exception.UsernameTakenException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.hibernate.exception.ConstraintViolationException;
 import org.mockito.Mockito;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class StudentServiceTest {
@@ -110,6 +119,113 @@ class StudentServiceTest {
         assertThatThrownBy(() -> studentService.register(StudentTestFixtures.request("ada", "Password1", "Password1")))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .isNotInstanceOf(UsernameTakenException.class);
+    }
+
+    @Test
+    void login_withValidCredentials_returnsStoredUsernameWithoutPersisting() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("  request-user  ");
+        request.setPassword("  Secret1  ");
+        Student student = new Student("Ada", "Lovelace", "stored-user", "stored-hash");
+
+        when(studentRepository.findByUsername("request-user")).thenReturn(java.util.Optional.of(student));
+        when(passwordEncoder.matches("  Secret1  ", "stored-hash")).thenReturn(true);
+
+        StudentLoginResponse response = studentService.login(request);
+
+        assertThat(response.getUsername())
+                .isEqualTo(student.getUsername())
+                .isNotEqualTo(request.getUsername().trim());
+        assertThat(response.getMessage()).isEqualTo("Login successful");
+        verify(studentRepository).findByUsername("request-user");
+        // The lookup is the repository's only interaction; login performs no persistence.
+        verifyNoMoreInteractions(studentRepository);
+        verify(passwordEncoder).matches("  Secret1  ", "stored-hash");
+        verify(passwordEncoder, never()).encode(anyString());
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void login_doesNotLogSubmittedPassword(CapturedOutput output) {
+        String submittedPassword = "Plaintext-Secret-741";
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("Ada");
+        request.setPassword(submittedPassword);
+        Student student = new Student("Ada", "Lovelace", "Ada", "stored-hash");
+
+        when(studentRepository.findByUsername("Ada")).thenReturn(java.util.Optional.of(student));
+        when(passwordEncoder.matches(submittedPassword, "stored-hash")).thenReturn(true);
+
+        assertThat(studentService.login(request).getUsername()).isEqualTo("Ada");
+
+        assertThat(output.getOut() + output.getErr()).doesNotContain(submittedPassword);
+    }
+
+    @Test
+    void login_withUnknownUsername_throwsInvalidCredentials() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("unknown");
+        request.setPassword("Password1");
+        when(studentRepository.findByUsername("unknown")).thenReturn(java.util.Optional.empty());
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(InvalidCredentialsException.class);
+        verify(passwordEncoder, never()).matches(anyString(), anyString());
+    }
+
+    @Test
+    void login_withWrongPassword_throwsInvalidCredentials() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("Ada");
+        request.setPassword("Wrong1");
+        Student student = new Student("Ada", "Lovelace", "Ada", "stored-hash");
+        when(studentRepository.findByUsername("Ada")).thenReturn(java.util.Optional.of(student));
+        when(passwordEncoder.matches("Wrong1", "stored-hash")).thenReturn(false);
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void login_withMissingUsername_throwsFieldSpecificValidation() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setPassword("Password1");
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(RegistrationValidationException.class)
+                .hasMessage("username is required");
+    }
+
+    @Test
+    void login_withTrimEmptyUsername_throwsFieldSpecificValidation() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("   ");
+        request.setPassword("Password1");
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(RegistrationValidationException.class)
+                .hasMessage("username is required");
+    }
+
+    @Test
+    void login_withMissingPassword_throwsFieldSpecificValidation() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("Ada");
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(RegistrationValidationException.class)
+                .hasMessage("password is required");
+    }
+
+    @Test
+    void login_withWhitespaceOnlyPassword_throwsFieldSpecificValidation() {
+        StudentLoginRequest request = new StudentLoginRequest();
+        request.setUsername("Ada");
+        request.setPassword("   ");
+
+        assertThatThrownBy(() -> studentService.login(request))
+                .isInstanceOf(RegistrationValidationException.class)
+                .hasMessage("password is required");
     }
 
     /**
