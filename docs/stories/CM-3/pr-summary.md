@@ -34,7 +34,7 @@ CM-3 adds student credential login at `POST /api/students/login` so registered s
 - `src/test/java/com/collegemanagement/student/StudentServiceTest.java` — covers service behavior including stored-username source, password preservation, no persistence, and password-log checking.
 - `src/test/java/com/collegemanagement/student/StudentLoginDtoTest.java` — covers request-value preservation, validation, and response DTO shape.
 
-**Story and workflow artifacts present in the worktree**
+**Story and workflow artifacts included in the PR**
 
 - `docs/stories/CM-3/requirements.md` — records the confirmed login contract and acceptance criteria.
 - `docs/stories/CM-3/architecture.md` — records the approved component and API design.
@@ -43,10 +43,10 @@ CM-3 adds student credential login at `POST /api/students/login` so registered s
 - `docs/stories/CM-3/implementation-notes.md` — records implementation scope and test evidence.
 - `docs/stories/CM-3/review-notes.md` — records code-review findings, resolution, and remaining review limitations.
 - `docs/stories/CM-3/verify-notes.md` — records Stage 7 verification results and open limitations.
-- `docs/stories/CM-3/workflow-session.json` — orchestrator-owned workflow checkpoint, deliberately excluded from the actual PR file list at the user's direction. It remains local and is managed only through `checkpoint.cjs`.
+- `docs/stories/CM-3/workflow-session.json` — orchestrator-owned workflow checkpoint, included at the user's latest direction and managed only through `checkpoint.cjs`.
 - `docs/stories/CM-3/pr-summary.md` — this Stage 8 draft artifact.
 
-No schema, migration, dependency, shared architecture overview, or protected workflow-file change appears in the observed diff.
+No schema, migration, dependency, or shared architecture overview change appears in the observed diff. A separate, already-committed workflow-customization change on this branch (the `.github/hooks/sdlc-policy.cjs` checkpoint-staging fix) is not part of this PR's CM-3 diff: it matches `main` exactly and introduces no change relative to it.
 
 ### Test Evidence
 
@@ -69,7 +69,7 @@ During this PR preparation, `git diff --check main --` also completed with exit 
 - **Authorization response-header assertion:** No explicit test asserts absence of an `Authorization` response header. Source inspection confirms the login controller returns `ResponseEntity.ok(response)` without adding headers, and the login service does not issue a token.
 - **AI-generated PR identification:** Not Applicable at verification; PR preparation was out of scope then. This draft specifies the configured title prefix and label, but neither has been applied to a GitHub PR because no PR was created.
 - **Out of scope:** Registration behavior is unchanged. Password reset or credential changes, session/JWT/token-based authentication, authorization to student features after login, account lockout, rate limiting, CAPTCHA, and credential recovery are not included.
-- **Workflow checkpoint disposition:** `docs/stories/CM-3/workflow-session.json` is orchestrator-owned and deliberately excluded from this PR at the user's direction. It remains local and untracked; checkpoint updates are made only through `checkpoint.cjs`.
+- **Workflow checkpoint disposition:** The user directed inclusion of `docs/stories/CM-3/workflow-session.json`; its content was updated only through `checkpoint.cjs`.
 - Code review reports no open Critical or High findings. CR-1 (Medium) is resolved. Verification reports overall status **Verified**; the limitations above remain limitations, not passes or approved exceptions.
 
 ### Reviewer Checklist
@@ -96,7 +96,7 @@ Proposed entry (no existing repository changelog format was found):
 
 - **Source:** `feature/cm-3-studentapilogin`
 - **Target:** `main`
-- **Remote:** `origin` is configured; no push was attempted.
+- **Remote:** `origin` is configured; the user authorized pushing this branch after staging and committing.
 
 ## 5. Exact file list
 
@@ -112,7 +112,7 @@ Observed changes against local `main`, including all existing untracked files in
 6. `src/test/java/com/collegemanagement/student/StudentControllerIntegrationTest.java` — add HTTP integration coverage.
 7. `src/test/java/com/collegemanagement/student/StudentServiceTest.java` — add service behavior and security-related test coverage.
 
-**Added, previously untracked and included in the PR (11 before this draft):**
+**Added, previously untracked and included in the PR (12 before this draft):**
 
 8. `docs/stories/CM-3/architecture.md` — story architecture artifact.
 9. `docs/stories/CM-3/design-review.md` — story design-review artifact.
@@ -121,29 +121,26 @@ Observed changes against local `main`, including all existing untracked files in
 12. `docs/stories/CM-3/requirements.md` — story requirements artifact.
 13. `docs/stories/CM-3/review-notes.md` — story code-review artifact.
 14. `docs/stories/CM-3/verify-notes.md` — story verification artifact.
-15. `src/main/java/com/collegemanagement/student/dto/StudentLoginRequest.java` — login request DTO.
-16. `src/main/java/com/collegemanagement/student/dto/StudentLoginResponse.java` — success response DTO.
-17. `src/main/java/com/collegemanagement/student/exception/InvalidCredentialsException.java` — shared invalid-credential exception.
-18. `src/test/java/com/collegemanagement/student/StudentLoginDtoTest.java` — DTO validation and serialization tests.
+15. `docs/stories/CM-3/workflow-session.json` — orchestrator-owned workflow checkpoint, included at the user's latest direction and updated only through `checkpoint.cjs`.
+16. `src/main/java/com/collegemanagement/student/dto/StudentLoginRequest.java` — login request DTO.
+17. `src/main/java/com/collegemanagement/student/dto/StudentLoginResponse.java` — success response DTO.
+18. `src/main/java/com/collegemanagement/student/exception/InvalidCredentialsException.java` — shared invalid-credential exception.
+19. `src/test/java/com/collegemanagement/student/StudentLoginDtoTest.java` — DTO validation and serialization tests.
 
 **Added by this Stage 8 preparation (1):**
 
-19. `docs/stories/CM-3/pr-summary.md` — this PR draft.
-
-**Excluded from the actual PR file list:**
-
-- `docs/stories/CM-3/workflow-session.json` — orchestrator-owned checkpoint, retained locally and managed only through `checkpoint.cjs`, per the user's direction.
+20. `docs/stories/CM-3/pr-summary.md` — this PR draft.
 
 ## 6. Readiness status and open blockers
 
 - **Draft status:** User-approved. The user explicitly directed that the checkpoint be excluded from the actual PR file list and authorized commit, push, and PR creation.
-- **Observed baseline diff:** Present against local `main`. The approved product/source/story PR files are staged and pass the staged diff whitespace check; `workflow-session.json` remains local and untracked, intentionally excluded.
+- **Observed baseline diff:** Present against `origin/main`: approved CM-3 implementation and story artifacts, PR draft, and orchestrator checkpoint. (The branch's separate `.github/hooks/sdlc-policy.cjs` workflow-customization commit matches `main` exactly and contributes no diff.)
 - **Verification status:** Stage 7 says **Verified**; no open Critical or High review finding is reported. The limitations above remain disclosed.
 - **PR publication status:** Not created; the configured `ai-generated` label is specified but not applied. The user has explicitly authorized staging/commit, push, and PR creation.
-- **Checkpoint disposition:** The user directed that the orchestrator-owned `workflow-session.json` be excluded from the actual PR file list. It remains local; all updates were made through `checkpoint.cjs`.
-- **Authorization:** The user explicitly authorized commit, push, and PR creation. Staging succeeded for the approved source/story files excluding the checkpoint. Confirm the configured PR title and label can both be applied before PR creation.
+- **Checkpoint disposition:** Included in the PR file list at the user's latest direction; checkpoint changes are made only through `checkpoint.cjs`.
+- **Authorization:** The user authorized commit, push, and PR creation, then explicitly requested staging the source/doc files together with the checkpoint, committing and pushing. If `gh` remains unavailable after push, stop and report that the branch is ready for manual PR creation.
 
 ## 7. Commit hash and PR URL
 
-- **Commit hash:** None created or confirmed for this draft.
-- **PR URL:** None; no PR was created.
+- **Commit hash:** `eb5a5f7` (login implementation and story artifacts); the checkpoint and this corrected PR summary are committed separately on top.
+- **PR URL:** None yet; branch is pushed and ready. `gh` is unavailable in this environment, so the PR must be opened manually on GitHub against `main`.
