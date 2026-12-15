@@ -142,5 +142,5 @@ Observed changes against local `main`, including all existing untracked files in
 
 ## 7. Commit hash and PR URL
 
-- **Commit hash:** `eb5a5f7` (login implementation and story artifacts); the checkpoint and this corrected PR summary are committed separately on top.
-- **PR URL:** None yet; branch is pushed and ready. `gh` is unavailable in this environment, so the PR must be opened manually on GitHub against `main`.
+- **Commit hash:** `2d11929` (merge commit on `main`); source work in `eb5a5f7` (login implementation and story artifacts) and `f5ca97a` (checkpoint and PR summary).
+- **PR URL:** https://github.com/sasikanthreddya/copilet-capstone-sdlc/pull/5 — merged into `main`.

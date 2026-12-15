@@ -10,7 +10,7 @@
   "artifactDirectory": "docs/stories/CM-3",
   "currentStage": "pull-request",
   "workflowStatus": "Completed",
-  "nextAction": "Open the PR manually on GitHub (gh is unavailable): source feature/cm-3-studentapilogin, target main, title [AI-generated] CM-3: Add student API login, label ai-generated.",
+  "nextAction": "CM-3 merged into main via PR #5 (https://github.com/sasikanthreddya/copilet-capstone-sdlc/pull/5). Ticket complete.",
   "context": {
     "keptThroughPlanning": true,
     "implementationChoice": "Keep"
@@ -141,7 +141,7 @@
         "evidence": "yes approve pr",
         "date": "2026-12-15T15:58:29.865Z"
       },
-      "commit": "eb5a5f7",
+      "commit": "2d11929",
       "notes": "Committed and pushed; gh unavailable so PR must be opened manually on GitHub against main."
     }
   },
@@ -726,5 +726,5 @@
     }
   ],
   "exceptions": [],
-  "updatedAt": "2026-12-15T16:49:25.960Z"
+  "updatedAt": "2026-12-15T17:08:21.724Z"
 }
