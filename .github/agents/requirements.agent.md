@@ -2,7 +2,6 @@
 name: CollegeManagement Requirements
 description: "Stage 1: Analyze a Jira story, clarify requirements, write requirements.md, and publish approved requirements to Jira."
 tools: [read, edit, search, execute, atlassian/*]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role

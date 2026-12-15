@@ -2,7 +2,6 @@
 name: CollegeManagement Architecture
 description: "Stage 2: Design a Jira story's architecture change against the shared CollegeManagement architecture overview."
 tools: [read, edit, search, atlassian/*]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role

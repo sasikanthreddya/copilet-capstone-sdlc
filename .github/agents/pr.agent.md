@@ -2,7 +2,6 @@
 name: CollegeManagement PR Description
 description: "Stage 8: Prepare an AI-identified, evidence-based pull request for a Jira story, and commit, push and open it only when explicitly authorized."
 tools: [read, edit, search, execute]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role

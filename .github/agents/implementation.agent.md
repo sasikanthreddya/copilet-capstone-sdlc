@@ -2,7 +2,6 @@
 name: CollegeManagement Implementation
 description: "Stage 5: Implement a Jira story's approved, dependency-ordered tasks from impl-plan.md and run the project's tests."
 tools: [read, edit, search, execute]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role
