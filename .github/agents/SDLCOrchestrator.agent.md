@@ -2,7 +2,7 @@
 name: SDLC Orchestrator
 description: "Runs the full eight-stage, Jira-driven CollegeManagement SDLC for one story key: requirements through PR, one stage at a time, with human approval gates and a resumable checkpoint."
 tools: [read, search, edit, execute, agent, atlassian/*]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)']
+model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role
