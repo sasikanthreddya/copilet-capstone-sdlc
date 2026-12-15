@@ -12,6 +12,7 @@ import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -41,6 +42,20 @@ class StudentControllerIntegrationTest {
         Map<String, String> body = requestBody("ada", "Password1", "Password1");
         body.remove(fieldToOmit);
         return body;
+    }
+
+    private Map<String, String> loginBody(String username, String password) {
+        Map<String, String> body = new java.util.LinkedHashMap<>();
+        body.put("username", username);
+        body.put("password", password);
+        return body;
+    }
+
+    private void registerAda() throws Exception {
+        mockMvc.perform(post("/api/students/register")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(requestBody("Ada", "Password1", "Password1"))))
+                .andExpect(status().isCreated());
     }
 
     @Test
@@ -123,5 +138,115 @@ class StudentControllerIntegrationTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(requestBody("ada", "Password2", "Password2"))))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void login_withValidCredentials_returns200StoredUsernameAndNoSecrets() throws Exception {
+        registerAda();
+
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("  Ada  ", "Password1"))))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"username\":\"Ada\",\"message\":\"Login successful\"}", true))
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.session").doesNotExist())
+                .andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    @Test
+    void login_withUnknownUsername_returnsExact401() throws Exception {
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("unknown", "Password1"))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().json(
+                        "{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"Invalid username or password\"}",
+                        true));
+    }
+
+    @Test
+    void login_withWrongPassword_matchesUnknownCredentialResponse() throws Exception {
+        registerAda();
+
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("Ada", "Wrong1"))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().json(
+                        "{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"Invalid username or password\"}",
+                        true));
+    }
+
+    @Test
+    void login_withMissingOrBlankUsername_returnsExact400() throws Exception {
+        Map<String, String> missingUsername = loginBody("Ada", "Password1");
+        missingUsername.remove("username");
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(missingUsername)))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"code\":\"MISSING_FIELD\",\"message\":\"username is required\"}",
+                        true));
+
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("   ", "Password1"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"code\":\"MISSING_FIELD\",\"message\":\"username is required\"}",
+                        true));
+    }
+
+    @Test
+    void login_withMissingPassword_returnsExact400() throws Exception {
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("Ada", ""))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"code\":\"MISSING_FIELD\",\"message\":\"password is required\"}",
+                        true));
+    }
+
+    @Test
+    void login_withOmittedPassword_returnsExact400() throws Exception {
+        Map<String, String> request = loginBody("Ada", "Password1");
+        request.remove("password");
+
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"code\":\"MISSING_FIELD\",\"message\":\"password is required\"}",
+                        true));
+    }
+
+    @Test
+    void login_withWhitespaceOnlyPassword_returnsExact400() throws Exception {
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("Ada", "   "))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"code\":\"MISSING_FIELD\",\"message\":\"password is required\"}",
+                        true));
+    }
+
+    @Test
+    void login_passwordWithSurroundingWhitespace_doesNotMatchStoredPassword() throws Exception {
+        registerAda();
+
+        mockMvc.perform(post("/api/students/login")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(loginBody("Ada", "  Password1  "))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().json(
+                        "{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"Invalid username or password\"}",
+                        true));
     }
 }
