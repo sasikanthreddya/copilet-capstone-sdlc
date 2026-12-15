@@ -21,10 +21,17 @@ The SDLC Orchestrator, the eight specialist agents and their skills define each 
 
 - Each story has one checkpoint, `docs/stories/<JIRA-KEY>/workflow-session.json`, created from `.github/agents/workflow-session.template.json`. Only the SDLC Orchestrator writes it; specialist agents never edit it.
 - It records the current stage and status, the next action or awaited approval, the context choice, each stage's artifacts and approval, and each agent run (name, stage, status, timestamps, inputs, outputs, short summary).
+- It is changed only with `node .github/hooks/checkpoint.cjs` (init, run-start, run-end, stage, approve, set, validate, show). Editing the JSON by hand or by shell redirection is blocked by the hook.
 - The orchestrator updates it before and after each agent run and before pausing for approval. On resume it checks it against the Jira key, branch and real artifacts, and continues from the first unfinished action.
 - A stage counts as approved only when its `approval.status` is `"Approved"` with the user's words as evidence. The checkpoint alone never authorizes anything.
 - No transcripts, hidden context, secrets, tokens or `.env` values in it.
 - Stage statuses: `Not Started`, `In Progress`, `Awaiting Approval`, `Passed`, `Failed`, `Blocked`, `Not Verified`. Approval statuses: `Pending`, `Approved`, `Rejected`, `Not Verified`.
+
+## Specialists run as subagents
+
+- A stage agent called by the orchestrator cannot talk to the user. In draft mode it returns its questions or draft; the orchestrator asks the user and calls it again in finalize mode with the answers or approval.
+- Never call the same specialist twice in a row without new input from the user.
+- If a tool call is cancelled, denied or still waiting for confirmation, do not retry it. Tell the user which action is waiting for their click, and stop. Typing a new message while a confirmation is open cancels that action.
 
 ## Shared rules
 
@@ -39,7 +46,7 @@ The SDLC Orchestrator, the eight specialist agents and their skills define each 
 - Never print, log or commit secrets. `.vscode/mcp.json` holds a token and is git-ignored.
 - Commit messages: `<JIRA-KEY>: <summary>`, a blank line, then the configured `commit.trailer` (Copilot co-author line). Do not add any attribution to Claude.
 - Do not commit, push or create a PR without explicit authorization for each action. The only pre-authorized Git action is the orchestrator's startup branch preparation.
-- The hooks in `.github/hooks/` remind agents of this protocol, ask before agent hand-offs and file or Git changes, block edits to the protected workflow folders, and block calling a stage agent whose earlier stages are not approved in the checkpoint. They support these rules; they do not replace the approvals.
+- The hooks in `.github/hooks/` remind agents of this protocol; block edits to the protected workflow folders, hand-edits of the checkpoint, and calling a stage agent whose earlier stages are not approved; and ask before Jira or GitHub writes, Git changes, deletes and installs. Ordinary file edits follow the user's own VS Code approval settings. They support these rules; they do not replace the approvals.
 
 ## Requirements (Stage 1)
 

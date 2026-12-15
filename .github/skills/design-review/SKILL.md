@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: Structured senior review of an CollegeManagement story's architecture before implementation, including consistency with the architecture overview.
+description: Structured senior review of a CollegeManagement story's architecture before implementation, including consistency with the architecture overview.
 ---
 
 # Design Review

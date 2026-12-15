@@ -1,12 +1,17 @@
 // CollegeManagement SDLC policy hook for Copilot agent hooks.
 // Reads one hook event as JSON on stdin and writes one JSON decision to stdout.
 //
-// SessionStart / UserPromptSubmit / SubagentStart: inject the approval-protocol reminder.
-// PreToolUse:
-//   deny  - writes to protected workflow folders (.github/agents|skills|instructions|hooks)
-//   deny  - calling a stage agent while an earlier stage is not approved in the story checkpoint
-//   ask   - agent hand-offs, file/Jira/GitHub mutations, risky git or shell commands
-//   allow - everything else (reads, searches, safe commands)
+// SessionStart / UserPromptSubmit / SubagentStart: add the approval-protocol reminder.
+// PreToolUse - the hook only DENIES or ASKS; for everything else it returns no decision, so your own
+// VS Code approval settings (Allow All, auto-approve) apply. A hook "ask" overrides Allow All, so it
+// is kept for actions that leave the workspace or are hard to undo.
+//   deny - writes to protected workflow folders (.github/agents|skills|instructions|hooks)
+//   deny - hand-edits of workflow-session.json (use node .github/hooks/checkpoint.cjs)
+//   deny - calling a stage agent while an earlier stage is not approved in the checkpoint
+//   ask  - Jira / GitHub / other MCP writes
+//   ask  - git commit, push, merge, rebase, reset, branch create/delete, switch, checkout, ...
+//   ask  - deleting files, installing packages, gh pr create/merge
+//   ask  - calling a stage agent (beyond Stage 1) when no checkpoint exists to check its order
 // If the input cannot be parsed, the hook blocks the operation (fail closed).
 
 const fs = require("fs");
@@ -15,7 +20,9 @@ const path = require("path");
 const REMINDER =
   "CollegeManagement SDLC approval gate: confirm the Jira key, then start feature/<key>-<slug> from a clean, updated main before Stage 1. " +
   "Run the 8 stage agents one at a time in order and wait for explicit approval at every boundary. " +
-  "Only the SDLC Orchestrator writes docs/stories/<KEY>/workflow-session.json. " +
+  "Stage agents run as subagents and cannot talk to the user: they return questions or drafts to the orchestrator, which asks the user. " +
+  "Change docs/stories/<KEY>/workflow-session.json only with `node .github/hooks/checkpoint.cjs`. " +
+  "If a tool call is cancelled or denied, do not retry it: tell the user what was waiting for their click and stop. " +
   "Do not modify .github/agents, .github/skills, .github/instructions or .github/hooks. " +
   "Commits, pushes and PRs each need separate authorization; commits end with the Copilot co-author trailer and PRs need the [AI-generated] prefix and ai-generated label.";
 
@@ -24,12 +31,22 @@ const AGENT_TOKENS = new Set(["agent", "subagent", "subagents", "delegate", "run
 const MUTATION_TOKENS = new Set([
   "edit", "edits", "write", "patch", "create", "delete", "remove", "update", "transition", "assign",
   "comment", "move", "link", "commit", "push", "merge", "replace", "insert", "rename", "apply", "upload",
+  "add", "set", "close", "reopen", "fork", "post", "send", "publish",
 ]);
 const TERMINAL_TOKENS = new Set(["execute", "terminal", "bash", "shell", "powershell", "command"]);
-const RISKY_COMMAND =
-  /\bgit\b[^;&|\r\n]*\b(commit|push|switch|checkout|branch|merge|rebase|tag|reset|clean|worktree|stash|restore|rm|mv)\b|\b(rm|rmdir|del|erase|remove-item|set-content|out-file|move-item|rename-item)\b|\b(npm|pnpm|yarn|pip|mvn)\s+(install|i|add|deploy)\b|\bgh\s+pr\s+(create|merge|edit)\b/i;
+const CHECKPOINT_SCRIPT = /^\s*node\s+\.?[\\/]?\.github[\\/]hooks[\\/]checkpoint\.cjs\b[^;&|\r\n]*$/i;
 const WRITE_COMMAND =
   /\b(apply_patch|set-content|add-content|out-file|remove-item|new-item|move-item|copy-item|rename-item|sed\s+-i|perl\s+-i|writeFile(?:Sync)?|appendFile(?:Sync)?|unlink(?:Sync)?|rmdir(?:Sync)?|cp|mv|rm|rmdir|del|erase|echo|printf|tee|touch|mkdir)\b|\bgit\s+(?:add|rm|mv|restore|checkout)\b|(?<![0-9&])>(?!&|\s*(?:\/dev\/null|\$null|nul)\b)/i;
+const GIT_ALWAYS_ASK = new Set([
+  "commit", "push", "merge", "rebase", "reset", "clean", "tag", "worktree", "stash", "restore", "rm", "mv",
+  "cherry-pick", "revert", "am", "apply", "switch", "checkout", "pull", "init", "remote", "config", "filter-branch", "gc", "prune",
+]);
+const GIT_BRANCH_READ_FLAGS = new Set([
+  "--show-current", "--list", "-l", "-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose",
+  "--merged", "--no-merged", "--contains", "--no-contains", "--color", "--no-color", "--column", "--no-column",
+]);
+const OTHER_RISKY =
+  /\b(rm|rmdir|del|erase|remove-item|move-item|rename-item)\b|\b(npm|pnpm|yarn|pip|pip3)\s+(install|i|add|uninstall|remove)\b|\bmvn\b[^;&|\r\n]*\b(deploy|release:)|\bgh\s+(pr\s+(create|merge|edit|close|comment|review)|release|repo\s+(create|delete)|issue\s+(create|edit|close|comment))\b/i;
 
 const chunks = [];
 process.stdin.on("data", (chunk) => chunks.push(chunk));
@@ -45,7 +62,7 @@ process.stdin.on("end", () => {
   try {
     writeOutput(handle(input));
   } catch (error) {
-    // A bug in the policy must not silently allow a mutation: ask instead.
+    // A bug in the policy must not silently allow a risky action: ask instead.
     writeOutput(ask(`SDLC policy hook error (${error.message}); confirm this action manually.`));
   }
 });
@@ -59,18 +76,20 @@ function handle(input) {
       hookSpecificOutput: { hookEventName: event, additionalContext: REMINDER },
     };
   }
-
-  if (event !== "PreToolUse") {
-    return {};
-  }
+  if (event !== "PreToolUse") return {};
 
   const toolName = String(input.toolName ?? input.tool_name ?? "");
   const toolInput = input.toolInput ?? input.tool_input ?? {};
   const tokens = tokenize(toolName);
   const root = findRoot(input.cwd);
   const config = readJson(root && path.join(root, ".github", "agents", "SDLCWorkflowConfig.json"));
+  const isTerminal = hasAny(tokens, TERMINAL_TOKENS);
+  const command = isTerminal ? commandOf(toolInput) : "";
 
-  const protectedHit = protectedMutation(tokens, toolInput, config);
+  // The checkpoint script is the approved way to change the checkpoint: no prompt.
+  if (isTerminal && CHECKPOINT_SCRIPT.test(command)) return {};
+
+  const protectedHit = protectedMutation(tokens, toolInput, command, config);
   if (protectedHit) {
     return deny(
       `Ticket SDLC agents may not modify protected workflow configuration (${protectedHit}). ` +
@@ -78,20 +97,29 @@ function handle(input) {
     );
   }
 
+  const checkpointHit = checkpointHandEdit(tokens, toolInput, command, config);
+  if (checkpointHit) {
+    return deny(
+      `Do not edit ${checkpointHit} by hand. Use "node .github/hooks/checkpoint.cjs <command> <KEY> ..." ` +
+        "(run-start, run-end, stage, approve, set, validate) so the JSON stays valid."
+    );
+  }
+
   if (hasAny(tokens, AGENT_TOKENS)) {
     const gate = stageGate(toolInput, config, root);
-    if (gate.deny) {
-      return deny(gate.reason);
-    }
-    return ask(gate.reason ?? "Confirm this agent hand-off is the stage the user explicitly approved.");
+    if (gate.deny) return deny(gate.reason);
+    if (gate.ask) return ask(gate.reason);
+    return {};
   }
 
-  if (hasAny(tokens, MUTATION_TOKENS) || (tokens.includes("pull") && tokens.includes("request"))) {
-    return ask("Confirm this change is within the user's explicitly approved SDLC stage and scope.");
+  if (tokens[0] === "mcp" && hasAny(tokens.slice(1), MUTATION_TOKENS)) {
+    return ask(`${toolName} changes data outside this workspace (Jira, GitHub, ...). Confirm it is explicitly authorized.`);
   }
 
-  if (hasAny(tokens, TERMINAL_TOKENS) && RISKY_COMMAND.test(commandOf(toolInput))) {
-    return ask("This command changes Git state, files or dependencies. Confirm it is explicitly authorized.");
+  if (isTerminal) {
+    const gitReason = riskyGit(command);
+    if (gitReason) return ask(`${gitReason} Confirm it is explicitly authorized.`);
+    if (OTHER_RISKY.test(command)) return ask("This command deletes files, installs packages or changes GitHub. Confirm it is explicitly authorized.");
   }
 
   return {};
@@ -101,32 +129,24 @@ function handle(input) {
 
 function stageGate(toolInput, config, root) {
   if (!config || !Array.isArray(config.stages)) {
-    return { reason: "SDLC config not found; confirm this agent hand-off manually." };
+    return { ask: true, reason: "SDLC config not found; confirm this agent hand-off manually." };
   }
   const stage = identifyStage(toolInput, config.stages);
-  if (!stage) {
-    return {};
-  }
+  if (!stage) return {};
   const key = identifyIssueKey(toolInput, config);
   if (!key) {
-    return { reason: `Confirm the user approved starting Stage ${stage.number} (${stage.name}). No Jira key found in the hand-off.` };
+    return { ask: true, reason: `No Jira key found in the hand-off to Stage ${stage.number} (${stage.name}). Confirm the user approved it.` };
   }
-  if (stage.number === 1) {
-    return { reason: `Confirm the user approved starting Stage 1 (${stage.name}) for ${key}.` };
-  }
+  if (stage.number === 1) return {};
 
-  const pattern = config.artifactDirectoryPattern ?? "docs/stories/{issueKey}";
-  const checkpointPath = path.join(root, pattern.replace("{issueKey}", key), config.checkpointFile ?? "workflow-session.json");
+  const checkpointPath = path.join(root, config.artifactDirectoryPattern.replace("{issueKey}", key), config.checkpointFile ?? "workflow-session.json");
   if (!fs.existsSync(checkpointPath)) {
-    return {
-      reason: `No checkpoint for ${key}; earlier-stage approvals cannot be checked. Confirm the user approved starting Stage ${stage.number} (${stage.name}).`,
-    };
+    return { ask: true, reason: `No checkpoint for ${key}; earlier-stage approvals cannot be checked. Confirm the user approved Stage ${stage.number} (${stage.name}).` };
   }
   const checkpoint = readJson(checkpointPath);
   if (!checkpoint || typeof checkpoint.stages !== "object" || checkpoint.stages === null) {
     return { deny: true, reason: `Checkpoint ${relative(root, checkpointPath)} is not valid JSON or has no stages; fix it before Stage ${stage.number}.` };
   }
-
   const missing = config.stages
     .filter((s) => s.number < stage.number)
     .filter((s) => checkpoint.stages?.[s.id]?.approval?.status !== "Approved")
@@ -136,10 +156,10 @@ function stageGate(toolInput, config, root) {
       deny: true,
       reason:
         `Stage order gate: ${stage.name} (Stage ${stage.number}) for ${key} cannot start until these stages are approved in ` +
-        `${relative(root, checkpointPath)}: ${missing.join(", ")}.`,
+        `${relative(root, checkpointPath)}: ${missing.join(", ")}. Record approvals with "node .github/hooks/checkpoint.cjs approve".`,
     };
   }
-  return { reason: `Earlier stages are approved for ${key}. Confirm the user approved starting Stage ${stage.number} (${stage.name}).` };
+  return {};
 }
 
 function identifyStage(toolInput, stages) {
@@ -154,7 +174,7 @@ function identifyStage(toolInput, stages) {
     }
   }
   // Fall back to a unique agent-name mention anywhere in the input. Longer names are matched first
-  // and removed, so "CollegeManagement Implementation Plan" is not also counted as "CollegeManagement Implementation".
+  // and removed, so "X Implementation Plan" is not also counted as "X Implementation".
   let text = JSON.stringify(toolInput ?? {}).toLowerCase();
   const found = [];
   for (const s of [...stages].sort((a, b) => b.agent.length - a.agent.length)) {
@@ -174,25 +194,48 @@ function identifyIssueKey(toolInput, config) {
   return match ? match[0].toUpperCase() : null;
 }
 
-// ---------- protected paths ----------
+// ---------- git ----------
 
-function protectedMutation(tokens, toolInput, config) {
+function riskyGit(command) {
+  for (const m of command.matchAll(/\bgit((?:\s+-[^\s]+)*)\s+([a-z][a-z-]*)([^;&|\r\n]*)/gi)) {
+    const sub = m[2].toLowerCase();
+    if (GIT_ALWAYS_ASK.has(sub)) return `"git ${sub}" changes Git state.`;
+    if (sub === "branch") {
+      const args = m[3].trim().split(/\s+/).filter(Boolean);
+      if (args.includes("--list") || args.includes("-l")) continue;
+      const writes = args.some((a) => !GIT_BRANCH_READ_FLAGS.has(a) && !/^--(sort|format)=/.test(a));
+      if (writes) return '"git branch" with these arguments creates, renames or deletes a branch.';
+    }
+  }
+  return null;
+}
+
+// ---------- protected paths and checkpoint ----------
+
+function protectedMutation(tokens, toolInput, command, config) {
   const protectedPaths = Array.isArray(config?.protectedPaths) ? config.protectedPaths : DEFAULT_PROTECTED;
   const pattern = new RegExp(
     `(?:^|[\\\\/"'\\s=])(?:${protectedPaths.map((p) => escapeRegExp(p).replace(/\//g, "[\\\\/]")).join("|")})(?:[\\\\/"'\\s]|$)`,
     "i"
   );
-
   if (hasAny(tokens, MUTATION_TOKENS)) {
     const hit = targetPaths(toolInput).find((p) => pattern.test(` ${p} `));
     if (hit) return hit;
   }
-  if (hasAny(tokens, TERMINAL_TOKENS)) {
-    const command = commandOf(toolInput);
-    if (pattern.test(` ${command} `) && WRITE_COMMAND.test(command)) {
-      return command.length > 120 ? `${command.slice(0, 117)}...` : command;
-    }
+  if (command && pattern.test(` ${command} `) && WRITE_COMMAND.test(command)) {
+    return command.length > 120 ? `${command.slice(0, 117)}...` : command;
   }
+  return null;
+}
+
+function checkpointHandEdit(tokens, toolInput, command, config) {
+  const name = config?.checkpointFile ?? "workflow-session.json";
+  const re = new RegExp(`(?:^|[\\\\/"'\\s])${escapeRegExp(name)}(?:["'\\s]|$)`, "i");
+  if (hasAny(tokens, MUTATION_TOKENS)) {
+    const hit = targetPaths(toolInput).find((p) => re.test(` ${p} `));
+    if (hit) return hit;
+  }
+  if (command && re.test(` ${command} `) && WRITE_COMMAND.test(command)) return name;
   return null;
 }
 
@@ -200,7 +243,7 @@ function protectedMutation(tokens, toolInput, config) {
 // File contents are ignored, so an artifact that merely mentions .github/agents is not blocked.
 function targetPaths(value, key = "", out = []) {
   if (typeof value === "string") {
-    if (/path|file|uri|target|dest|source|old|new/i.test(key)) out.push(value);
+    if (/path|file|uri|target|dest|source|old|new|dir/i.test(key)) out.push(value);
     for (const m of value.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm)) {
       out.push((m[1] ?? m[2]).trim());
     }

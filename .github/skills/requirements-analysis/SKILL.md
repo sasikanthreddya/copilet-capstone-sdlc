@@ -1,6 +1,6 @@
 ---
 name: requirements-analysis
-description: Analyze an CollegeManagement Jira story and produce clear, testable, traceable functional and non-functional requirements.
+description: Analyze a CollegeManagement Jira story and produce clear, testable, traceable functional and non-functional requirements.
 ---
 
 # Requirements Analysis

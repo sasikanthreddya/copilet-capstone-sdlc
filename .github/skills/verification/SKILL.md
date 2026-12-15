@@ -1,6 +1,6 @@
 ---
 name: verification
-description: Verify an CollegeManagement story against its acceptance criteria and NFRs with real test runs and honest statuses.
+description: Verify a CollegeManagement story against its acceptance criteria and NFRs with real test runs and honest statuses.
 ---
 
 # Verification
