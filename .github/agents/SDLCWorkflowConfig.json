@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "CollegeManagement",
+    "jiraProjectKey": "CM",
+    "issueKeyPattern": "^[A-Z][A-Z0-9]+-[0-9]+$",
+    "architectureOverview": "docs/architecture-overview.md"
+  },
+  "artifactDirectoryPattern": "docs/stories/{issueKey}",
+  "checkpointFile": "workflow-session.json",
+  "checkpointTemplate": ".github/agents/workflow-session.template.json",
+  "remote": "origin",
+  "targetBranch": "main",
+  "sourceBranchPattern": "feature/{issueKeyLower}-{titleSlug}",
+  "branchPatternNotes": "{issueKeyLower} is the Jira key in lower case (cm-2). {titleSlug} is the confirmed Jira title in lower case, words joined by '-', at most 5 words (student-api-registration).",
+  "stages": [
+    {
+      "number": 1,
+      "id": "requirements",
+      "name": "Requirements Analysis",
+      "agent": "CollegeManagement Requirements",
+      "agentFile": "requirements.agent.md",
+      "skillFile": "../skills/requirements-analysis/SKILL.md",
+      "inputs": [],
+      "artifacts": ["requirements.md"]
+    },
+    {
+      "number": 2,
+      "id": "architecture",
+      "name": "Architecture Design",
+      "agent": "CollegeManagement Architecture",
+      "agentFile": "architecture.agent.md",
+      "skillFile": "../skills/architecture-design/SKILL.md",
+      "inputs": ["requirements.md"],
+      "artifacts": ["architecture.md"]
+    },
+    {
+      "number": 3,
+      "id": "design-review",
+      "name": "Design Review",
+      "agent": "CollegeManagement Design Review",
+      "agentFile": "design-review.agent.md",
+      "skillFile": "../skills/design-review/SKILL.md",
+      "inputs": ["requirements.md", "architecture.md"],
+      "artifacts": ["design-review.md"],
+      "conditionalArtifacts": ["architecture.md"]
+    },
+    {
+      "number": 4,
+      "id": "implementation-planning",
+      "name": "Implementation Planning",
+      "agent": "CollegeManagement Implementation Plan",
+      "agentFile": "impl-plan.agent.md",
+      "skillFile": "../skills/implementation-planning/SKILL.md",
+      "inputs": ["requirements.md", "architecture.md", "design-review.md"],
+      "artifacts": ["impl-plan.md"]
+    },
+    {
+      "number": 5,
+      "id": "implementation",
+      "name": "Implementation",
+      "agent": "CollegeManagement Implementation",
+      "agentFile": "implementation.agent.md",
+      "skillFile": "../skills/implementation/SKILL.md",
+      "inputs": ["requirements.md", "architecture.md", "design-review.md", "impl-plan.md"],
+      "artifacts": ["implementation-notes.md"],
+      "additionalOutputs": ["production code and test changes"]
+    },
+    {
+      "number": 6,
+      "id": "code-review",
+      "name": "Code Review",
+      "agent": "CollegeManagement Code Review",
+      "agentFile": "review.agent.md",
+      "skillFile": "../skills/code-review/SKILL.md",
+      "inputs": ["requirements.md", "architecture.md", "impl-plan.md", "implementation-notes.md"],
+      "artifacts": ["review-notes.md"]
+    },
+    {
+      "number": 7,
+      "id": "verification",
+      "name": "Verification",
+      "agent": "CollegeManagement Verification",
+      "agentFile": "verify.agent.md",
+      "skillFile": "../skills/verification/SKILL.md",
+      "inputs": ["requirements.md", "impl-plan.md", "implementation-notes.md", "review-notes.md"],
+      "artifacts": ["verify-notes.md"]
+    },
+    {
+      "number": 8,
+      "id": "pull-request",
+      "name": "Pull Request",
+      "agent": "CollegeManagement PR Description",
+      "agentFile": "pr.agent.md",
+      "skillFile": "../skills/pull-request/SKILL.md",
+      "inputs": ["requirements.md", "architecture.md", "design-review.md", "impl-plan.md", "implementation-notes.md", "review-notes.md", "verify-notes.md"],
+      "artifacts": ["pr-summary.md"],
+      "additionalOutputs": ["confirmed pull request, only when authorized and successfully created"]
+    }
+  ],
+  "testCommands": [],
+  "commit": {
+    "messagePattern": "{issueKey}: {summary}",
+    "trailer": "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+  },
+  "pullRequest": {
+    "titlePattern": "{titlePrefix} {issueKey}: {summary}",
+    "aiGeneratedIdentification": {
+      "titlePrefix": "[AI-generated]",
+      "label": "ai-generated",
+      "requireBoth": true
+    }
+  },
+  "protectedPaths": [
+    ".github/agents",
+    ".github/skills",
+    ".github/instructions",
+    ".github/hooks"
+  ]
+}

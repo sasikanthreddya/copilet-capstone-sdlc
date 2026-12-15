@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "issue": {
+    "key": "<confirmed Jira issue key>",
+    "title": "<confirmed Jira title>",
+    "url": "<Jira issue URL, or Not Found>",
+    "branch": "<source branch built from sourceBranchPattern in SDLCWorkflowConfig.json>",
+    "targetBranch": "<targetBranch from SDLCWorkflowConfig.json>"
+  },
+  "artifactDirectory": "<artifactDirectoryPattern with the confirmed key, e.g. docs/stories/CM-2>",
+  "currentStage": "<configured stage id, e.g. requirements>",
+  "workflowStatus": "Not Started",
+  "nextAction": "<next verified action or the approval being awaited>",
+  "context": {
+    "keptThroughPlanning": true,
+    "implementationChoice": "Pending"
+  },
+  "stages": {
+    "<stage id from SDLCWorkflowConfig.json, one entry per configured stage>": {
+      "number": 0,
+      "name": "<configured stage name>",
+      "agent": "<configured agent name>",
+      "status": "Not Started",
+      "artifacts": [],
+      "approval": {
+        "status": "Pending",
+        "evidence": null,
+        "date": null
+      },
+      "commit": null,
+      "notes": ""
+    }
+  },
+  "agentRuns": [
+    {
+      "runId": "<stage id>-<sequence number, e.g. requirements-1>",
+      "stage": "<stage id>",
+      "agent": "<agent name>",
+      "status": "In Progress",
+      "startedAt": "<ISO-8601 timestamp>",
+      "finishedAt": null,
+      "inputs": [],
+      "outputs": [],
+      "summary": "<one or two sentences: what was done, what is left>"
+    }
+  ],
+  "exceptions": [],
+  "updatedAt": "<ISO-8601 timestamp>"
+}
