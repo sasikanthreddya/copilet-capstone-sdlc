@@ -131,4 +131,6 @@ Changed:
 
 ## 7. Commit hash and PR URL
 
-Not yet created — awaiting authorization for commit, push and PR creation.
+- **Commit:** `8f7eced` — "CM-2: Add student API registration"
+- **PR:** https://github.com/sasikanthreddya/copilet-capstone-sdlc/pull/1 — title `[AI-generated] CM-2: Add student API registration`, label `ai-generated`, merged into `main` (merge commit `1979155`).
+

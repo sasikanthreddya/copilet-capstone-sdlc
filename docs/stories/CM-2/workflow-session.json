@@ -8,9 +8,9 @@
     "targetBranch": "main"
   },
   "artifactDirectory": "docs/stories/CM-2",
-  "currentStage": "verification",
-  "workflowStatus": "Awaiting Approval",
-  "nextAction": "Verification complete: Verified, 17/17 tests pass. Ask user approval to start Stage 8, Pull Request.",
+  "currentStage": "pull-request",
+  "workflowStatus": "Completed",
+  "nextAction": "CM-2 complete. PR #1 merged into main.",
   "context": {
     "keptThroughPlanning": true,
     "implementationChoice": "Keep"
@@ -117,7 +117,7 @@
       "number": 7,
       "name": "Verification",
       "agent": "CollegeManagement Verification",
-      "status": "Awaiting Approval",
+      "status": "Passed",
       "artifacts": [
         "verify-notes.md"
       ],
@@ -133,14 +133,16 @@
       "number": 8,
       "name": "Pull Request",
       "agent": "CollegeManagement PR Description",
-      "status": "Not Started",
-      "artifacts": [],
+      "status": "Passed",
+      "artifacts": [
+        "pr-summary.md"
+      ],
       "approval": {
-        "status": "Pending",
-        "evidence": null,
-        "date": null
+        "status": "Approved",
+        "evidence": "yes, approve Stage 8, this is branch https://github.com/sasikanthreddya/copilet-capstone-sdlc; then: yes, add the remote, commit, and push",
+        "date": "2026-12-15T10:21:11.615Z"
       },
-      "commit": null,
+      "commit": "8f7eced",
       "notes": ""
     }
   },
@@ -348,8 +350,38 @@
         "verify-notes.md"
       ],
       "summary": "Independent verification: 17/17 tests pass, package succeeds, every AC/NFR mapped to a passing test. Verified."
+    },
+    {
+      "runId": "pull-request-1",
+      "stage": "pull-request",
+      "agent": "CollegeManagement PR Description",
+      "status": "Passed",
+      "startedAt": "2026-12-15T10:21:11.703Z",
+      "finishedAt": "2026-12-15T10:40:27.529Z",
+      "inputs": [
+        "pr-summary.md"
+      ],
+      "outputs": [
+        "pr-summary.md"
+      ],
+      "summary": "PR #1 created (feature->main), title corrected to [AI-generated] CM-2: Add student API registration, label ai-generated applied, merged into main (merge commit 1979155)."
+    },
+    {
+      "runId": "pull-request-2",
+      "stage": "pull-request",
+      "agent": "CollegeManagement PR Description",
+      "status": "Passed",
+      "startedAt": "2026-12-15T10:40:43.739Z",
+      "finishedAt": "2026-12-15T10:40:43.845Z",
+      "inputs": [
+        "pr-summary.md"
+      ],
+      "outputs": [
+        "pr-summary.md"
+      ],
+      "summary": "PR #1 (feature->main) created, title corrected to [AI-generated] CM-2: Add student API registration, label ai-generated applied, merged via merge commit 1979155. PR URL: https://github.com/sasikanthreddya/copilet-capstone-sdlc/pull/1"
     }
   ],
   "exceptions": [],
-  "updatedAt": "2026-12-15T10:09:37.478Z"
+  "updatedAt": "2026-12-15T10:40:44.039Z"
 }
