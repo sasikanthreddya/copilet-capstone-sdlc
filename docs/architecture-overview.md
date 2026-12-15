@@ -1,29 +1,65 @@
 # CollegeManagement — Architecture Overview
 
-**Status: Not Found.** This project has no implemented architecture yet.
+**Status: Initial version, established by CM-2 (StudentAPIRegistration).**
 
 This file is the single shared description of the whole CollegeManagement app:
 tech stack, frontend, backend services, existing REST APIs, data model,
-cross-cutting concerns and a component diagram. Stage 2 (Architecture Design)
-for the first story reads this file; since it is empty, that stage must
-propose the initial architecture here (tech stack included) rather than only
-a story-scoped change, and the user must approve it before anything after it
-proceeds.
+cross-cutting concerns and a component diagram.
 
 ## Tech stack
-Not Found — to be decided in the first story's Stage 2.
+
+- **Language/runtime:** Java 17
+- **Framework:** Spring Boot 3 (Spring Web, Spring Data JPA, Spring Validation)
+- **Database:** PostgreSQL in production; H2 in-memory for tests
+- **Build:** Maven
+- **Password hashing:** BCrypt (`spring-security-crypto`)
+- **API style:** REST/JSON, synchronous HTTP
 
 ## Services
-Not Found.
+
+- **`StudentController`** — REST controller for student registration.
+- **`StudentService`** — validation, uniqueness enforcement, password hashing for student registration.
+- **`StudentRepository`** — Spring Data JPA repository over the `Student` entity.
+- **`GlobalExceptionHandler`** — maps validation and conflict exceptions to the standard error format.
 
 ## Existing REST APIs
-None yet.
+
+### `POST /api/students/register`
+
+- Request body: `{ "firstName": string, "lastName": string, "username": string, "password": string, "confirmPassword": string }`
+- Success response: `201 Created` — `{ "id": number, "username": string }` (never includes password fields)
+- Errors:
+  - `400 Bad Request` — `{ "code": "<code>", "message": "<detail>" }`, with `code` one of:
+    - `MISSING_FIELD` — a required field was not provided
+    - `PASSWORD_MISMATCH` — `password` and `confirmPassword` differ
+    - `PASSWORD_POLICY_VIOLATION` — password fails the 8–64/upper/lower/digit rule
+  - `409 Conflict` — `{ "code": "USERNAME_TAKEN", "message": "Username already registered" }`
 
 ## Data model
-Not Found.
+
+### `students`
+
+| Column | Type | Constraint |
+|---|---|---|
+| `id` | bigint | PK, auto-increment |
+| `first_name` | varchar(100) | not null |
+| `last_name` | varchar(100) | not null |
+| `username` | varchar(64) | **unique** (case-sensitive), not null |
+| `password_hash` | varchar | not null (BCrypt hash, never the raw password) |
+| `created_at` | timestamp | not null, default now |
 
 ## Cross-cutting concerns
-Not Found.
+
+- **Error format:** every error response is `{ "code": string, "message": string }`, with HTTP status matching the error's category (`400` validation, `409` conflict).
+- **Password hashing policy:** passwords are hashed with BCrypt before persistence and are never logged, stored in plaintext, or returned in any response.
+- **Username uniqueness:** case-sensitive, enforced both at the service layer (pre-check) and the database layer (unique constraint on `students.username`), so concurrent registrations cannot create duplicates.
 
 ## Component diagram
-Not Found.
+
+```mermaid
+graph LR
+    Client --> StudentController
+    StudentController --> StudentService
+    StudentService --> StudentRepository
+    StudentRepository --> PostgreSQL[(PostgreSQL)]
+```

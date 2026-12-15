@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: college-management
+  datasource:
+    url: jdbc:postgresql://localhost:5432/college_management
+    username: college_management
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
