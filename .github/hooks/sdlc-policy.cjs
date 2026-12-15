@@ -37,6 +37,12 @@ const TERMINAL_TOKENS = new Set(["execute", "terminal", "bash", "shell", "powers
 const CHECKPOINT_SCRIPT = /^\s*node\s+\.?[\\/]?\.github[\\/]hooks[\\/]checkpoint\.cjs\b[^;&|\r\n]*$/i;
 const WRITE_COMMAND =
   /\b(apply_patch|set-content|add-content|out-file|remove-item|new-item|move-item|copy-item|rename-item|sed\s+-i|perl\s+-i|writeFile(?:Sync)?|appendFile(?:Sync)?|unlink(?:Sync)?|rmdir(?:Sync)?|cp|mv|rm|rmdir|del|erase|echo|printf|tee|touch|mkdir)\b|\bgit\s+(?:add|rm|mv|restore|checkout)\b|(?<![0-9&])>(?!&|\s*(?:\/dev\/null|\$null|nul)\b)/i;
+// Narrower than WRITE_COMMAND: used only to flag hand-edits of the checkpoint file's *content*.
+// "git add/rm/mv" merely stage a file checkpoint.cjs already wrote correctly, so they are excluded
+// here (though still caught by WRITE_COMMAND for protected-path staging); "git restore/checkout"
+// overwrite working-tree content from elsewhere and so still count as a hand-edit.
+const CHECKPOINT_WRITE_COMMAND =
+  /\b(apply_patch|set-content|add-content|out-file|remove-item|new-item|move-item|copy-item|rename-item|sed\s+-i|perl\s+-i|writeFile(?:Sync)?|appendFile(?:Sync)?|unlink(?:Sync)?|rmdir(?:Sync)?|cp|mv|rm|rmdir|del|erase|echo|printf|tee|touch|mkdir)\b|\bgit\s+(?:restore|checkout)\b|(?<![0-9&])>(?!&|\s*(?:\/dev\/null|\$null|nul)\b)/i;
 const GIT_ALWAYS_ASK = new Set([
   "commit", "push", "merge", "rebase", "reset", "clean", "tag", "worktree", "stash", "restore", "rm", "mv",
   "cherry-pick", "revert", "am", "apply", "switch", "checkout", "pull", "init", "remote", "config", "filter-branch", "gc", "prune",
@@ -235,7 +241,7 @@ function checkpointHandEdit(tokens, toolInput, command, config) {
     const hit = targetPaths(toolInput).find((p) => re.test(` ${p} `));
     if (hit) return hit;
   }
-  if (command && re.test(` ${command} `) && WRITE_COMMAND.test(command)) return name;
+  if (command && re.test(` ${command} `) && CHECKPOINT_WRITE_COMMAND.test(command)) return name;
   return null;
 }
 
