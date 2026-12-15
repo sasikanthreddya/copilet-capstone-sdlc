@@ -2,7 +2,7 @@
 name: CollegeManagement Implementation Plan
 description: "Stage 4: Create a dependency-ordered implementation plan for a Jira story, traced to requirements and architecture."
 tools: [read, edit, search]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)']
+model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role

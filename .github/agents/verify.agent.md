@@ -2,7 +2,7 @@
 name: CollegeManagement Verification
 description: "Stage 7: Run tests and verify a Jira story's implementation against its acceptance criteria and non-functional requirements."
 tools: [read, edit, search, execute]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)']
+model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role
