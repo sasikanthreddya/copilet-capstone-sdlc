@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "issue": {
+    "key": "CM-2",
+    "title": "StudentAPIRegistration",
+    "url": "https://sasikanthreddy215.atlassian.net/browse/CM-2",
+    "branch": "feature/cm-2-studentapiregistration",
+    "targetBranch": "main"
+  },
+  "artifactDirectory": "docs/stories/CM-2",
+  "currentStage": "verification",
+  "workflowStatus": "Awaiting Approval",
+  "nextAction": "Verification complete: Verified, 17/17 tests pass. Ask user approval to start Stage 8, Pull Request.",
+  "context": {
+    "keptThroughPlanning": true,
+    "implementationChoice": "Keep"
+  },
+  "stages": {
+    "requirements": {
+      "number": 1,
+      "name": "Requirements Analysis",
+      "agent": "CollegeManagement Requirements",
+      "status": "Passed",
+      "artifacts": [
+        "requirements.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "approved",
+        "date": "2026-12-15T06:38:31.330Z"
+      },
+      "commit": null,
+      "notes": "requirements.md written and approved. Jira comment \"Agreed requirements (Copilot Step 1)\" NOT posted: all 4 attempts were left unconfirmed or cancelled (checked 2026-12-15: CM-2 has 0 comments). Checkpoint repaired from the Copilot chat log."
+    },
+    "architecture": {
+      "number": 2,
+      "name": "Architecture Design",
+      "agent": "CollegeManagement Architecture",
+      "status": "Passed",
+      "artifacts": [
+        "architecture.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "User chose option 2: skip committing requirements.md for now, batch with later work, and move to Stage 2 Architecture Design.",
+        "date": "2026-12-15T09:19:06.680Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "design-review": {
+      "number": 3,
+      "name": "Design Review",
+      "agent": "CollegeManagement Design Review",
+      "status": "Passed",
+      "artifacts": [
+        "design-review.md",
+        "architecture.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "accept DR1 and DR2 then accept (DR3)",
+        "date": "2026-12-15T09:24:07.106Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "implementation-planning": {
+      "number": 4,
+      "name": "Implementation Planning",
+      "agent": "CollegeManagement Implementation Plan",
+      "status": "Passed",
+      "artifacts": [
+        "impl-plan.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "yes, approve Stage 4",
+        "date": "2026-12-15T09:24:24.652Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "implementation": {
+      "number": 5,
+      "name": "Implementation",
+      "agent": "CollegeManagement Implementation",
+      "status": "Passed",
+      "artifacts": [
+        "implementation-notes.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "continue with T10-T13 first",
+        "date": "2026-12-15T09:29:59.770Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "code-review": {
+      "number": 6,
+      "name": "Code Review",
+      "agent": "CollegeManagement Code Review",
+      "status": "Passed",
+      "artifacts": [
+        "review-notes.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "yes, approve Stage 6 (initial) + approve fixing CR-1/CR-2 (re-review confirms Resolved)",
+        "date": "2026-12-15T09:38:24.141Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "verification": {
+      "number": 7,
+      "name": "Verification",
+      "agent": "CollegeManagement Verification",
+      "status": "Awaiting Approval",
+      "artifacts": [
+        "verify-notes.md"
+      ],
+      "approval": {
+        "status": "Approved",
+        "evidence": "yes, approve Stage 7",
+        "date": "2026-12-15T10:08:47.300Z"
+      },
+      "commit": null,
+      "notes": ""
+    },
+    "pull-request": {
+      "number": 8,
+      "name": "Pull Request",
+      "agent": "CollegeManagement PR Description",
+      "status": "Not Started",
+      "artifacts": [],
+      "approval": {
+        "status": "Pending",
+        "evidence": null,
+        "date": null
+      },
+      "commit": null,
+      "notes": ""
+    }
+  },
+  "agentRuns": [
+    {
+      "runId": "requirements-1",
+      "stage": "requirements",
+      "agent": "CollegeManagement Requirements",
+      "status": "Blocked",
+      "startedAt": "2026-12-15T06:12:29.731Z",
+      "finishedAt": "2026-12-15T06:14:51.035Z",
+      "inputs": [],
+      "outputs": [],
+      "summary": "CM-2 has no description or comments; returned the API contract questions to the orchestrator."
+    },
+    {
+      "runId": "requirements-2",
+      "stage": "requirements",
+      "agent": "CollegeManagement Requirements",
+      "status": "Passed",
+      "startedAt": "2026-12-15T06:23:57.496Z",
+      "finishedAt": "2026-12-15T06:25:46.956Z",
+      "inputs": [
+        "User clarification supplied in chat"
+      ],
+      "outputs": [],
+      "summary": "Returned the requirements draft (password rule 8-64 chars, upper, lower, digit)."
+    },
+    {
+      "runId": "requirements-3",
+      "stage": "requirements",
+      "agent": "CollegeManagement Requirements",
+      "status": "Not Verified",
+      "startedAt": "2026-12-15T06:38:31.330Z",
+      "finishedAt": null,
+      "inputs": [
+        "requirements draft",
+        "user approval"
+      ],
+      "outputs": [
+        "requirements.md"
+      ],
+      "summary": "Wrote requirements.md; Jira comment call was not confirmed. Runs at 07:22, 07:26 and 07:29 UTC repeated the same finalize step with the same result."
+    },
+    {
+      "runId": "requirements-4",
+      "stage": "requirements",
+      "agent": "CollegeManagement Requirements",
+      "status": "Passed",
+      "startedAt": "2026-12-15T08:57:10.938Z",
+      "finishedAt": "2026-12-15T09:14:29.943Z",
+      "inputs": [
+        "requirements.md"
+      ],
+      "outputs": [],
+      "summary": "Posted 'Agreed requirements (Copilot Step 1)' comment to CM-2 (commentId 10038) via direct Atlassian MCP call, now registered for Claude Code."
+    },
+    {
+      "runId": "architecture-1",
+      "stage": "architecture",
+      "agent": "CollegeManagement Architecture",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:19:06.912Z",
+      "finishedAt": "2026-12-15T09:20:22.697Z",
+      "inputs": [
+        "requirements.md"
+      ],
+      "outputs": [
+        "architecture.md"
+      ],
+      "summary": "Proposed initial tech stack (Spring Boot 3/Java 17/PostgreSQL) and StudentAPIRegistration architecture; user approved."
+    },
+    {
+      "runId": "design-review-1",
+      "stage": "design-review",
+      "agent": "CollegeManagement Design Review",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:20:23.085Z",
+      "finishedAt": "2026-12-15T09:24:06.862Z",
+      "inputs": [
+        "requirements.md",
+        "architecture.md"
+      ],
+      "outputs": [
+        "design-review.md",
+        "architecture.md"
+      ],
+      "summary": "Found DR-1 (High), DR-2 (Medium), DR-3 (Low); all accepted by user and applied to architecture.md. No blockers."
+    },
+    {
+      "runId": "implementation-planning-1",
+      "stage": "implementation-planning",
+      "agent": "CollegeManagement Implementation Plan",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:24:24.829Z",
+      "finishedAt": "2026-12-15T09:26:58.952Z",
+      "inputs": [
+        "requirements.md",
+        "architecture.md",
+        "design-review.md"
+      ],
+      "outputs": [
+        "impl-plan.md"
+      ],
+      "summary": "13-task plan (T1-T13), batch T1-T9 approved for Stage 5, context kept."
+    },
+    {
+      "runId": "implementation-1",
+      "stage": "implementation",
+      "agent": "CollegeManagement Implementation",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:27:03.923Z",
+      "finishedAt": "2026-12-15T09:28:58.217Z",
+      "inputs": [
+        "requirements.md",
+        "architecture.md",
+        "design-review.md",
+        "impl-plan.md"
+      ],
+      "outputs": [
+        "implementation-notes.md"
+      ],
+      "summary": "Implemented T1-T9 (project scaffold + registration endpoint). mvn compile exit 0. T10-T13 still open, need next batch approval."
+    },
+    {
+      "runId": "implementation-2",
+      "stage": "implementation",
+      "agent": "CollegeManagement Implementation",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:30:00.013Z",
+      "finishedAt": "2026-12-15T09:32:20.983Z",
+      "inputs": [
+        "impl-plan.md",
+        "implementation-notes.md"
+      ],
+      "outputs": [
+        "implementation-notes.md",
+        "architecture-overview.md"
+      ],
+      "summary": "Implemented T10-T13: unit/integration/concurrency tests (16 total, 0 failures) and updated docs/architecture-overview.md."
+    },
+    {
+      "runId": "code-review-1",
+      "stage": "code-review",
+      "agent": "CollegeManagement Code Review",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:32:36.170Z",
+      "finishedAt": "2026-12-15T09:33:53.425Z",
+      "inputs": [
+        "requirements.md",
+        "architecture.md",
+        "impl-plan.md",
+        "implementation-notes.md"
+      ],
+      "outputs": [
+        "review-notes.md"
+      ],
+      "summary": "Reviewed T1-T13 diff: Approved. CR-1, CR-2 (both Low) noted, no Critical/High/Medium findings. 16/16 tests pass."
+    },
+    {
+      "runId": "implementation-3",
+      "stage": "implementation",
+      "agent": "CollegeManagement Implementation",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:34:35.687Z",
+      "finishedAt": "2026-12-15T09:37:47.635Z",
+      "inputs": [
+        "review-notes.md"
+      ],
+      "outputs": [
+        "implementation-notes.md"
+      ],
+      "summary": "Applied CR-1 (named+checked constraint) and CR-2 (shared test fixtures) fixes, 17/17 tests pass."
+    },
+    {
+      "runId": "code-review-2",
+      "stage": "code-review",
+      "agent": "CollegeManagement Code Review",
+      "status": "Passed",
+      "startedAt": "2026-12-15T09:37:47.904Z",
+      "finishedAt": "2026-12-15T09:38:23.961Z",
+      "inputs": [
+        "implementation-notes.md",
+        "review-notes.md"
+      ],
+      "outputs": [
+        "review-notes.md"
+      ],
+      "summary": "Re-reviewed CR-1/CR-2 fix: both Resolved, verified by 17/17 passing tests and a new discrimination test. Approved, no open findings."
+    },
+    {
+      "runId": "verification-1",
+      "stage": "verification",
+      "agent": "CollegeManagement Verification",
+      "status": "Passed",
+      "startedAt": "2026-12-15T10:08:47.391Z",
+      "finishedAt": "2026-12-15T10:09:37.277Z",
+      "inputs": [
+        "requirements.md",
+        "impl-plan.md",
+        "implementation-notes.md",
+        "review-notes.md"
+      ],
+      "outputs": [
+        "verify-notes.md"
+      ],
+      "summary": "Independent verification: 17/17 tests pass, package succeeds, every AC/NFR mapped to a passing test. Verified."
+    }
+  ],
+  "exceptions": [],
+  "updatedAt": "2026-12-15T10:09:37.478Z"
+}
