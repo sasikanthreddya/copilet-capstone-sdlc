@@ -2,7 +2,6 @@
 name: CollegeManagement Design Review
 description: "Stage 3: Review a Jira story's architecture for requirements coverage, risks, and consistency with the CollegeManagement overview."
 tools: [read, edit, search]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role

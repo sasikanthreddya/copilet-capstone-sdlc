@@ -2,7 +2,6 @@
 name: CollegeManagement Code Review
 description: "Stage 6: Review implemented Jira story code against its implementation plan and the shared architecture overview."
 tools: [read, edit, search, execute]
-model: ['Claude Sonnet 5.5 (copilot)', 'Claude Sonnet 5 (copilot)', 'GPT-5.5 (copilot)', 'gpt-6-luna']
 ---
 
 # Role
